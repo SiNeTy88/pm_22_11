@@ -1,0 +1,108 @@
+// 1. Імпорт шрифту (Poppins)
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+// 2. Змінні кольорів з макету
+$dark-bg: #2c2d32; // Темний фон правої колонки
+$light-bg: #e6e7e9; // Світлий фон шапки
+$text-muted: #7e7e7e; // Сірий текст
+$body-bg: #d5d5d5; // Загальний фон сторінки
+
+// 3. Базові стилі
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: $body-bg !important; // Перебиваємо bootstrap bg-light
+    color: #333;
+}
+
+// Власні класи для фонів
+.bg-theme-dark {
+    background-color: $dark-bg;
+    color: white;
+}
+
+.bg-theme-light {
+    background-color: $light-bg;
+}
+
+.text-theme-muted {
+    color: $text-muted;
+}
+
+// 4. Стилі для компонентів
+
+// Іконки в кружечках (для заголовків)
+.icon-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background-color: $dark-bg; // Темне коло
+    color: white; // Біла іконка
+    border-radius: 50%;
+    margin-right: 10px;
+
+    // Якщо іконка всередині темного блоку, робимо її світлою на темному
+    .bg-theme-dark & {
+       background-color: white;
+       color: $dark-bg;
+    }
+}
+
+// Тонкі прогрес-бари
+.progress-thin {
+    height: 6px; // Висота як на макеті
+    background-color: #e9ecef;
+    border-radius: 3px;
+    overflow: hidden;
+
+    .progress-bar {
+        background-color: $dark-bg; // Темний колір заповнення
+    }
+}
+
+// Фото профілю з товстою рамкою
+// --- НОВІ СТИЛІ ДЛЯ ПОЗИЦІОНУВАННЯ ФОТО ---
+
+// Змінна висоти правої шапки (на око по макету десь 200px)
+$right-header-height: 220px;
+
+// Фіксуємо висоту правої сірої шапки
+.right-header-fixed {
+    height: $right-header-height;
+    position: relative;
+    z-index: 1; // Щоб текст був під фото, якщо перетнеться
+}
+
+// Абсолютне позиціонування фото
+.profile-photo-absolute {
+    position: absolute;
+    // Ставимо верхній край блоку точно на лінію, де закінчується шапка
+    top: $right-header-height;
+    left: 50%; // Центруємо по горизонталі
+    z-index: 10; // Фото має бути поверх усього
+
+    // МАГІЯ ЦЕНТРУВАННЯ:
+    // translate(-50%, -50%) зсуває блок вліво на 50% своєї ширини (центрує горизонтально)
+    // і ВГОРУ на 50% своєї висоти.
+    // Результат: центр фотографії стає точно на лінію 'top'.
+    transform: translate(-50%, -50%);
+
+    // Стилізуємо DIV-контейнер (рамка і тінь)
+    > div {
+        // Зробив рамку товстішою (12px), як на макеті
+        border: 12px solid white;
+        // Тінь зробив більш вираженою
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    img {
+        border: none;
+    }
+}
+
+// Вирівнювання дат в досвіді роботи
+.job-date {
+    font-weight: 600;
+    color: $dark-bg;
+}

@@ -3,24 +3,23 @@ const { src, dest, watch, parallel, series } = require('gulp');
 const fileInclude = require('gulp-file-include');
 const sass = require('gulp-sass')(require('sass'));
 const cssnano = require('gulp-cssnano');
-const concat = require('gulp-concat'); // Переконайтеся, що ви його встановили!
+const concat = require('gulp-concat');
 const uglify = require('gulp-uglify');
 const imagemin = require('gulp-imagemin');
 const browserSync = require('browser-sync').create();
-const clean = require('gulp-clean'); // Потрібен для очищення 'dist'
+const clean = require('gulp-clean');
 
-// Шляхи до файлів (ОНОВЛЕНО)
+// Шляхи до файлів
 const paths = {
   app: {
-    // Всі шляхи тепер починаються з 'src/app/'
     html: 'src/app/*.html',
     partials: 'src/app/components/**/*.html',
-    scss: 'src/app/scss/main.scss', // Головний scss файл
-    js: 'src/app/js/main.js', // Головний js файл
+    scss: 'src/app/scss/main.scss',
+    js: 'src/app/js/main.js',
     imgs: 'src/app/imgs/**/*.*',
-    allJS: 'src/app/js/**/*.js', // Всі js файли (для вотчера)
-    allSCSS: 'src/app/scss/**/*.scss', // Всі scss файли (для вотчера)
-    allHTML: 'src/app/**/*.html', // Всі html файли (для вотчера)
+    allJS: 'src/app/js/**/*.js',
+    allSCSS: 'src/app/scss/**/*.scss',
+    allHTML: 'src/app/**/*.html',
   },
   dist: {
     base: 'dist/',
@@ -28,64 +27,65 @@ const paths = {
     js: 'dist/js/',
     imgs: 'dist/imgs/',
   },
+  // Шляхи до Bootstrap у node_modules
+  bootstrap: {
+    css: 'node_modules/bootstrap/dist/css/bootstrap.min.css',
+    js: 'node_modules/bootstrap/dist/js/bootstrap.bundle.min.js'
+  }
 };
 
-// Таск для очищення папки dist
 function cleanDist() {
-  // Додаємо { read: false, allowEmpty: true } для безпечного очищення
   return src(paths.dist.base, { read: false, allowEmpty: true }).pipe(clean());
 }
 
-// Таск для обробки HTML
-function htmlTask() {
-  return src(paths.app.html) // Беремо тільки index.html з кореня 'src/app/'
-    .pipe(
-      fileInclude({
-        prefix: '@@',
-        basepath: '@file',
-      })
-    )
-    .pipe(dest(paths.dist.base))
-    .pipe(browserSync.stream()); // Оновлення сторінки
+// --- НОВІ ТАСКИ ДЛЯ BOOTSTRAP (Завдання 3) ---
+function copyBootstrapCss() {
+    return src(paths.bootstrap.css)
+        .pipe(dest(paths.dist.css));
 }
 
-// Таск для компіляції SCSS
+function copyBootstrapJs() {
+    return src(paths.bootstrap.js)
+        .pipe(dest(paths.dist.js));
+}
+// ---------------------------------------------
+
+function htmlTask() {
+  return src(paths.app.html)
+    .pipe(fileInclude({ prefix: '@@', basepath: '@file' }))
+    .pipe(dest(paths.dist.base))
+    .pipe(browserSync.stream());
+}
+
 function scssTask() {
-  return src(paths.app.scss, { allowEmpty: true }) // allowEmpty на випадок, якщо файл ще порожній
+  return src(paths.app.scss, { allowEmpty: true })
     .pipe(sass())
     .pipe(cssnano())
-    .pipe(concat('main.min.css')) // Перейменовуємо для порядку
+    .pipe(concat('main.min.css'))
     .pipe(dest(paths.dist.css))
     .pipe(browserSync.stream());
 }
 
-// Таск для обробки JavaScript
 function jsTask() {
-  return src(paths.app.js, { allowEmpty: true }) // allowEmpty
+  return src(paths.app.js, { allowEmpty: true })
     .pipe(concat('main.min.js'))
     .pipe(uglify())
     .pipe(dest(paths.dist.js))
     .pipe(browserSync.stream());
 }
 
-// Таск для оптимізації зображень
 function imgTask() {
-  return src(paths.app.imgs)
-    .pipe(imagemin())
+  return src(paths.app.imgs, { encoding: false })    //.pipe(imagemin())
     .pipe(dest(paths.dist.imgs))
     .pipe(browserSync.stream());
 }
 
-// Таск для автоматичної синхронізації з браузером
 function serverTask() {
   browserSync.init({
-    server: {
-      baseDir: paths.dist.base, // Папка 'dist'
-    },
+    server: { baseDir: paths.dist.base },
   });
 }
 
-// Таск для відслідковування змін (watcher)
 function watchTask() {
   watch(paths.app.allHTML, htmlTask);
   watch(paths.app.allSCSS, scssTask);
@@ -93,15 +93,14 @@ function watchTask() {
   watch(paths.app.imgs, imgTask);
 }
 
-// Таск 'build' для фінальної збірки
+// Додаємо Bootstrap таски у build та default
 exports.build = series(
   cleanDist,
-  parallel(htmlTask, scssTask, jsTask, imgTask)
+  parallel(copyBootstrapCss, copyBootstrapJs, htmlTask, scssTask, jsTask, imgTask)
 );
 
-// Таск за замовчуванням (gulp або npm start)
 exports.default = series(
-  cleanDist, // Чистимо 'dist' перед збіркою
-  parallel(htmlTask, scssTask, jsTask, imgTask), // Збираємо все
-  parallel(serverTask, watchTask) // Запускаємо сервер і вотчер
+  cleanDist,
+  parallel(copyBootstrapCss, copyBootstrapJs, htmlTask, scssTask, jsTask, imgTask),
+  parallel(serverTask, watchTask)
 );
