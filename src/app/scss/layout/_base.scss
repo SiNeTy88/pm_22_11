@@ -1,0 +1,177 @@
+@use "../utils" as *;
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: $font-base;
+  color: $color-body;
+  background-color: #eef1f7;
+  margin: 0;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color $transition;
+
+  &:hover,
+  &:focus-visible {
+    color: $color-primary;
+  }
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.resume-page {
+  position: relative;
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+}
+
+.resume-card {
+  background-color: $color-surface;
+  border-radius: 36px;
+  box-shadow: 0 40px 80px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+  position: relative;
+  max-width: 1200px;
+}
+
+.resume-card::before {
+  content: "";
+  position: absolute;
+  top: -160px;
+  right: -140px;
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(circle, rgba(69, 89, 255, 0.18) 0%, rgba(69, 89, 255, 0) 70%);
+  z-index: 0;
+}
+
+.resume-card__body {
+  position: relative;
+  z-index: 1;
+  --bs-gutter-x: 0;
+  --bs-gutter-y: 0;
+
+  // ДОДАНО: керуємо розкладкою двох колонок
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+.resume-card__sidebar,
+.resume-card__main {
+  padding: clamp(2.25rem, 3.5vw, 3rem);
+}
+
+.resume-card__sidebar {
+  background: linear-gradient(180deg, #1f2336 0%, #12141f 100%);
+  color: #f8f9ff;
+  position: relative;
+  display: flex;
+
+  // ДОДАНО: sidebar ширший
+  flex: 0 0 36%;
+  max-width: 42%;
+}
+
+.resume-card__main {
+  background-color: $color-surface;
+
+  .resume-card__main {
+    padding-left: 1rem; // керуємо відстанню
+    border-left: none; // якщо хочеш без лінії
+  }
+
+
+  // ДОДАНО: основний контент вужчий
+  flex: 0 0 59%;
+  max-width: 65%;
+}
+
+// АДАПТИВ: на екранах до 992px — одна колонка під одною
+@media (max-width: 991.98px) {
+  .resume-card__body {
+    flex-direction: column;
+  }
+
+  .resume-card__sidebar,
+  .resume-card__main {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .resume-card__main {
+    border-left: none;
+  }
+}
+
+.resume-footer {
+  background-color: $color-surface;
+}
+
+.resume-section {
+  @include card-surface;
+  padding: clamp(1.5rem, 2vw, 2.25rem);
+  margin-bottom: 1.75rem;
+  border: 1px solid rgba(24, 32, 56, 0.08);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.resume-section__header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    @include section-title;
+  }
+
+  .resume-section__hint {
+    margin: 0;
+    color: $color-muted;
+    font-size: 0.95rem;
+  }
+}
+
+.awards-list,
+.skills-list {
+  margin-bottom: 1.25rem;
+  gap: 0.25rem;
+}
+
+.skills-switcher__btn {
+  border: none;
+  background: transparent;
+  padding: 0.45rem 1.05rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: $color-muted;
+  cursor: pointer;
+  transition: background-color $transition, color $transition, box-shadow $transition;
+
+  &.is-active {
+    background-color: $color-primary;
+    color: #fff;
+    box-shadow: 0 12px 24px rgba(69, 89, 255, 0.35);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(69, 89, 255, 0.5);
+    outline-offset: 2px;
+  }
+}

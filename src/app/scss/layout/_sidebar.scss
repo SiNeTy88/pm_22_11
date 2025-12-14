@@ -1,0 +1,358 @@
+@use "../utils" as *;
+
+// ───────────── БАЗОВІ ЗМІННІ ДЛЯ МАТЕМАТИКИ ─────────────
+$space-base: 1rem;
+$space-sm: $space-base * 0.75;
+$space-lg: $space-base * 1.75;
+$space-xl: $space-base * 2;
+$space-xxl: $space-base * 2.75;
+
+$sidebar-inset-padding-min: $space-xl;                 // 2rem
+$sidebar-inset-padding-max: $space-xxl;                // 2.75rem
+
+$sidebar-inset-margin-min: 14px;
+$sidebar-inset-margin-max: $sidebar-inset-margin-min * 2; // 28px
+
+$profile-gap: $space-base * 0.65;
+$panel-gap: $space-base * 1.75;
+
+$avatar-size: 350px;
+$avatar-border-inner: 8px;
+$avatar-border-outer: $avatar-border-inner * 2.625;      // 21px
+
+$badge-circle-size: 42px;
+$badge-icon-size: $badge-circle-size * 0.64;             // ~27px
+
+$font-size-base: 1rem;
+$font-size-sm: $font-size-base * 0.75;                   // 0.75rem
+$font-size-xs: $font-size-base * 0.85;                   // 0.85rem
+$font-size-lg: $font-size-base * 1.29;                   // 1.29rem
+$font-size-xl: $font-size-base * 1.35;                   // 1.35rem
+$font-size-xxl: $font-size-base * 1.7;                   // 1.7rem
+
+$transition-duration-fast: 0.2s;
+$transition-duration-normal: 0.3s;
+
+// ───────────── LAYOUT ─────────────
+
+.resume-card__sidebar {
+  background: transparent !important;
+  background-image: none !important;
+  color: inherit;
+  position: relative;
+  display: flex;
+  padding: 0; /* відступи дамо інсету */
+}
+
+/* внутрішня “картка” сайдбара, відсунута від країв */
+.sidebar-inset {
+  background: #333333;               /* темний фон */
+  color: #f8f9ff;
+
+  padding: clamp(
+          $sidebar-inset-padding-min,
+          3.5vw,
+          $sidebar-inset-padding-max
+  );
+  margin-right: clamp(
+          $sidebar-inset-margin-min,
+          2vw,
+          $sidebar-inset-margin-max
+  );  /* біла смужка праворуч */
+  margin-left: clamp(
+          $sidebar-inset-margin-min,
+          2vw,
+          $sidebar-inset-margin-max
+  );
+  width: 100%;
+  min-height: 100%;
+  position: relative;
+}
+
+.resume-panel {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(
+          $panel-gap,
+          3vw,
+          $space-base * 2.5
+  );
+  width: 100%;
+  flex: 1;
+
+  position: relative;
+  padding-top: clamp(
+          $space-base * 13,
+          11vw,
+          $space-base * 13
+  );       // місце зверху під аватар
+}
+
+.resume-panel__profile {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -66%);  // половина кола над панеллю, половина в ній
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $profile-gap;
+  z-index: 2;
+  text-align: center;
+}
+
+.resume-panel__avatar {
+  position: relative;
+  width: $avatar-size;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  overflow: hidden;
+
+  padding: 0;
+  border: none;
+  background: none;
+
+  /* обводки */
+  box-shadow:
+          0 0 0 $avatar-border-inner #333333,   /* темна */
+          0 0 0 $avatar-border-outer #ffffff;   /* біла */
+}
+
+.resume-panel__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.resume-panel__name {
+  margin: 0;
+  font-size: $font-size-xl;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume-panel__role {
+  margin: 0;
+  color: rgba(248, 249, 255, 0.7);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: $font-size-xs;
+}
+
+.resume-panel__title {
+  display: flex;
+  align-items: center;
+  gap: $space-base * 0.75;
+
+  font-size: $font-size-xl;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #fff;
+  margin: 0 0 ($space-base * 0.75);
+}
+
+/* Заголовок блоків типу "CONTACT ME", "EDUCATION", "REFERENCES" */
+.panel-badge {
+  display: flex;
+  align-items: center;
+  gap: $space-base * 0.75;
+  margin: 0 0 ($space-base * 1.25);
+}
+
+/* білий круг з іконкою */
+.panel-badge__circle {
+  width: $badge-circle-size;
+  height: $badge-circle-size;
+  border-radius: 50%;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+}
+
+.panel-badge__circle i {
+  font-size: $badge-icon-size;
+  color: #333333;
+}
+
+/* текст заголовка панелі */
+.panel-badge__title {
+  margin: 0;
+  font-family: $font-base;
+  font-size: $font-size-xxl;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.resume-panel__block {
+  display: grid;
+  gap: $space-base * 0.35;
+}
+
+/* CONTACT ME список */
+.resume-panel__list {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: $space-base * 0.75;
+}
+
+.resume-panel__list div {
+  display: grid;
+  gap: $space-base * 0.3;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  border: 0;
+}
+
+.resume-panel__list dt {
+  font-size: $font-size-sm;
+  text-transform: uppercase;
+  color: rgba(248, 249, 255, 0.6);
+  letter-spacing: 0.16em;
+}
+
+.resume-panel__list dd {
+  margin: 0;
+  font-weight: 600;
+  color: #fff;
+}
+
+.resume-panel__list a {
+  color: inherit;
+  text-decoration: none;
+  transition: color $transition;
+}
+
+.resume-panel__list a:hover,
+.resume-panel__list a:focus-visible {
+  color: #ffb259;
+}
+
+/* ───────────── EDUCATION ───────────── */
+
+.resume-panel__timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: $space-base * 1.4;
+}
+
+.resume-panel__timeline li {
+  padding-left: 0;
+}
+
+/* СПІЛЬНИЙ СТИЛЬ ДЛЯ "ГОЛОВНОГО РЯДКА":
+   назва університету + імʼя референса */
+.resume-panel__timeline-title,
+.reference-name {
+  margin: 0;
+  font-family: $font-base;
+  font-size: $font-size-lg;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+}
+
+/* ЗВИЧАЙНИЙ ТЕКСТ ПІД НИМИ:
+   degree, роки, адреса, телефон, email */
+.resume-panel__timeline-meta,
+.resume-panel__timeline-meta2,
+.reference p {
+  margin: ($space-base * 0.18) 0 0;
+  font-family: $font-base;
+  font-size: $font-size-base;
+  font-weight: 400;
+  text-transform: none;
+  color: rgba(248, 249, 255, 0.8);
+  line-height: 1.4;
+}
+
+/* дати — трохи далі від degree */
+.resume-panel__timeline-meta2 {
+  margin-top: $space-base * 0.3;
+}
+
+/* ───────────── REFERENCES ───────────── */
+
+.references {
+  display: grid;
+  gap: $space-base * 1.4;
+}
+
+.reference {
+  margin: 0;
+}
+
+.reference-name {
+  margin: 0 0 ($space-base * 0.2);
+}
+
+/* посилання в References / Education */
+.resume-panel__link {
+  font-weight: 600;
+  color: #ffb259;
+  transition: color $transition;
+}
+
+.resume-panel__link:hover,
+.resume-panel__link:focus-visible {
+  color: #ffd28c;
+}
+
+/* Теги (якщо будуть використовуватись далі) */
+.resume-panel__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-base * 0.5;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resume-panel__tags .badge {
+  @include badge(rgba(255, 255, 255, 0.12), #fff);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(2px);
+}
+
+.resume-panel__tags .badge.text-bg-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+
+.resume-panel__tags .text-bg-light {
+  @include badge(#fff, $color-body);
+  border: none;
+}
+
+/* ───────────── ADAPTIVE ───────────── */
+
+@media (max-width: 1199.98px) {
+  .resume-card__sidebar,
+  .resume-card__main {
+    padding: clamp(
+            $space-xl,
+            6vw,
+            $space-xxl
+    );
+  }
+}
+
+@media (max-width: 767.98px) {
+  .resume-card__sidebar {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .resume-panel__profile {
+    gap: $space-base * 0.75;
+  }
+}

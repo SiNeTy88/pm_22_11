@@ -1,106 +1,100 @@
-const { src, dest, watch, parallel, series } = require('gulp');
-
-const fileInclude = require('gulp-file-include');
+const { src, dest, watch, series, parallel } = require('gulp');
 const sass = require('gulp-sass')(require('sass'));
 const cssnano = require('gulp-cssnano');
-const concat = require('gulp-concat');
+const rename = require('gulp-rename');
 const uglify = require('gulp-uglify');
+const concat = require('gulp-concat');
 const imagemin = require('gulp-imagemin');
+const fileInclude = require('gulp-file-include');
 const browserSync = require('browser-sync').create();
-const clean = require('gulp-clean');
 
-// Шляхи до файлів
-const paths = {
-  app: {
-    html: 'src/app/*.html',
-    partials: 'src/app/components/**/*.html',
-    scss: 'src/app/scss/main.scss',
-    js: 'src/app/js/main.js',
-    imgs: 'src/app/imgs/**/*.*',
-    allJS: 'src/app/js/**/*.js',
-    allSCSS: 'src/app/scss/**/*.scss',
-    allHTML: 'src/app/**/*.html',
-  },
-  dist: {
-    base: 'dist/',
-    css: 'dist/css/',
-    js: 'dist/js/',
-    imgs: 'dist/imgs/',
-  },
-  // Шляхи до Bootstrap у node_modules
-  bootstrap: {
-    css: 'node_modules/bootstrap/dist/css/bootstrap.min.css',
-    js: 'node_modules/bootstrap/dist/js/bootstrap.bundle.min.js'
-  }
+// === HTML ===
+const html_task = () => {
+    // Шлях до головного файлу: src/app/index.html
+    return src('src/app/index.html') 
+        .pipe(fileInclude({
+            prefix: '@@',
+            // ВАЖЛИВО: Вказуємо папку, від якої рахувати шляхи до інклудів (_header.html тощо)
+            basepath: 'src/app/' 
+        }))
+        .pipe(dest('dist'));
 };
 
-function cleanDist() {
-  return src(paths.dist.base, { read: false, allowEmpty: true }).pipe(clean());
-}
+// === JSON (Копіювання data.json) ===
+const json_task = () => {
+    // Якщо data.json лежить в корені (біля gulpfile.js)
+    return src('data.json')
+        .pipe(dest('dist'));
+};
 
-// --- НОВІ ТАСКИ ДЛЯ BOOTSTRAP (Завдання 3) ---
-function copyBootstrapCss() {
-    return src(paths.bootstrap.css)
-        .pipe(dest(paths.dist.css));
-}
+// === SCSS ===
+const scss_task = () => {
+    return src('src/app/scss/*.scss') // Додано src/
+        .pipe(sass().on('error', sass.logError))
+        .pipe(cssnano())
+        .pipe(rename({ suffix: '.min' }))
+        .pipe(dest('dist/css'));
+};
 
-function copyBootstrapJs() {
-    return src(paths.bootstrap.js)
-        .pipe(dest(paths.dist.js));
-}
-// ---------------------------------------------
+// === JS ===
+const js_task = () => {
+    return src('src/app/js/*.js') // Додано src/
+        .pipe(concat('script.min.js'))
+        .pipe(uglify())
+        .pipe(dest('dist/js'));
+};
 
-function htmlTask() {
-  return src(paths.app.html)
-    .pipe(fileInclude({ prefix: '@@', basepath: '@file' }))
-    .pipe(dest(paths.dist.base))
-    .pipe(browserSync.stream());
-}
+// === Images ===
+const img_task = () => {
+    return src('src/app/imgs/*.{jpg,jpeg,png,svg,gif,ico,webp}', { encoding: false }) // Додано src/
+        .pipe(imagemin())
+        .pipe(dest('dist/img'));
+};
 
-function scssTask() {
-  return src(paths.app.scss, { allowEmpty: true })
-    .pipe(sass())
-    .pipe(cssnano())
-    .pipe(concat('main.min.css'))
-    .pipe(dest(paths.dist.css))
-    .pipe(browserSync.stream());
-}
+// === Bootstrap CSS ===
+const bootstrapCSS = () => {
+    return src('node_modules/bootstrap/dist/css/bootstrap.min.css')
+        .pipe(dest('dist/css'));
+};
 
-function jsTask() {
-  return src(paths.app.js, { allowEmpty: true })
-    .pipe(concat('main.min.js'))
-    .pipe(uglify())
-    .pipe(dest(paths.dist.js))
-    .pipe(browserSync.stream());
-}
+// === Bootstrap JS ===
+const bootstrapJS = () => {
+    return src('node_modules/bootstrap/dist/js/bootstrap.bundle.min.js')
+        .pipe(dest('dist/js'));
+};
 
-function imgTask() {
-  return src(paths.app.imgs, { encoding: false })    //.pipe(imagemin())
-    .pipe(dest(paths.dist.imgs))
-    .pipe(browserSync.stream());
-}
+// === Reload ===
+const reload = (done) => {
+    browserSync.reload();
+    done();
+};
 
-function serverTask() {
-  browserSync.init({
-    server: { baseDir: paths.dist.base },
-  });
-}
+// === BrowserSync ===
+const browserSync_task = (done) => {
+    browserSync.init({
+        server: {
+            baseDir: 'dist',
+        },
+        notify: false,
+        open: true,
+    });
+    done();
+};
 
-function watchTask() {
-  watch(paths.app.allHTML, htmlTask);
-  watch(paths.app.allSCSS, scssTask);
-  watch(paths.app.allJS, jsTask);
-  watch(paths.app.imgs, imgTask);
-}
+// === Watch ===
+const watch_task = () => {
+    // Слідкуємо за змінами всередині src/app/
+    watch(['src/app/index.html', 'src/app/html/*.html'], series(html_task, reload));
+    watch('src/app/scss/**/*.scss', series(scss_task, reload));
+    watch('src/app/js/**/*.js', series(js_task, reload));
+    watch('src/app/imgs/*', series(img_task, reload));
+    watch('data.json', series(json_task, reload));
+};
 
-// Додаємо Bootstrap таски у build та default
-exports.build = series(
-  cleanDist,
-  parallel(copyBootstrapCss, copyBootstrapJs, htmlTask, scssTask, jsTask, imgTask)
-);
+// === Build ===
+const build = parallel(html_task, scss_task, js_task, img_task, bootstrapCSS, bootstrapJS, json_task);
 
-exports.default = series(
-  cleanDist,
-  parallel(copyBootstrapCss, copyBootstrapJs, htmlTask, scssTask, jsTask, imgTask),
-  parallel(serverTask, watchTask)
-);
+// === Exports ===
+exports.html_task = html_task;
+exports.build = build;
+exports.default = series(build, browserSync_task, watch_task);

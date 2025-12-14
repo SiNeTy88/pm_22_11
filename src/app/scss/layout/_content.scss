@@ -1,0 +1,404 @@
+@use "../utils" as *;
+
+// ==================== PLACEHOLDER'И ДЛЯ EXPERIENCE ====================
+
+// Базовий елемент досвіду
+%experience-item-base {
+  margin-bottom: 0;
+}
+
+// Хедер (title + date)
+%experience-header-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+// Заголовок посади
+%experience-title-base {
+  margin: 0;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 1.2rem;
+}
+
+// Дата
+%experience-date-base {
+  font-weight: 700;
+  color: #333;
+}
+
+// Компанія
+%experience-company-base {
+  margin: 0.3rem 0 1rem;
+  font-style: italic;
+  color: #333333;
+  font-weight: 600;
+}
+
+// Опис
+%experience-description-base {
+  margin: 0;
+  color: #444;
+  line-height: 1.5;
+}
+
+// ==================== PLACEHOLDER'И ДЛЯ ЗАГОЛОВКІВ/ІКОНОК ====================
+
+// Базовий layout для заголовку секції з іконкою
+%section-heading-base {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+// Базовий круг з центруванням контенту
+%circle-icon-base {
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// Базовий текст заголовка
+%section-title-text-base {
+  font-weight: 700;
+  color: #333;
+  margin: 0;
+}
+
+// ==================== ОСНОВНІ СТИЛІ ====================
+
+.experience-list {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2rem);
+  padding-top: 1rem;
+}
+
+.experience-entry {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.experience-entry__title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.experience-entry__meta {
+  margin: 0;
+  font-weight: 600;
+  color: $color-muted;
+}
+
+.experience-entry p {
+  margin: 0;
+  color: $color-muted;
+  line-height: 1.7;
+}
+
+// ==================== EXPERIENCE 1 ====================
+
+.experience-item {
+  @extend %experience-item-base;
+}
+
+.experience-header {
+  @extend %experience-header-base;
+}
+
+.experience-title {
+  @extend %experience-title-base;
+}
+
+.experience-date {
+  @extend %experience-date-base;
+}
+
+.experience-company {
+  @extend %experience-company-base;
+}
+
+.experience-description {
+  @extend %experience-description-base;
+}
+
+// ==================== EXPERIENCE 2 ====================
+
+.experience-item2 {
+  @extend %experience-item-base;
+}
+
+.experience-header2 {
+  @extend %experience-header-base;
+}
+
+.experience-title2 {
+  @extend %experience-title-base;
+}
+
+.experience-date2 {
+  @extend %experience-date-base;
+}
+
+.experience-company2 {
+  @extend %experience-company-base;
+}
+
+.experience-description2 {
+  @extend %experience-description-base;
+}
+
+// ==================== EXPERIENCE 3 ====================
+
+.experience-item3 {
+  @extend %experience-item-base;
+  margin-bottom: 3rem; // відмінність від інших
+}
+
+.experience-header3 {
+  @extend %experience-header-base;
+}
+
+.experience-title3 {
+  @extend %experience-title-base;
+}
+
+.experience-date3 {
+  @extend %experience-date-base;
+}
+
+.experience-company3 {
+  @extend %experience-company-base;
+}
+
+.experience-description3 {
+  @extend %experience-description-base;
+}
+
+// ==================== SKILLS ====================
+
+.skills-title {
+  font-weight: 700;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 1rem;
+}
+
+.skills-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;      /* дві колонки як на макеті */
+  gap: 1rem 3rem;                      /* вертикальний/горизонтальний відступи */
+  max-width: 570px;
+  padding-bottom: 2rem;
+}
+
+.skill {
+  display: grid;
+  grid-template-columns: 1fr 110px;    /* лейбл + вузький прогрес-бар */
+  align-items: center;
+  gap: .75rem;
+}
+
+.skill-label {
+  white-space: nowrap;
+  font-weight: 700;
+  color: #333;
+}
+
+.skill-bar {
+  height: 12px;
+  border: 2px solid #333;             /* тонка темна обводка як на зразку */
+  border-radius: 999px;
+  padding: 2px;                       /* щоб “заливка” не прилипала до рамки */
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.skill-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #333;                   /* колір заповнення */
+  width: 0;                           /* керується inline-стилем width:% */
+}
+
+// ==================== РОЗДІЛИ РЕЗЮМЕ ====================
+
+.resume-section {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* --- Додаткові секції під Skills --- */
+.extra-sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem 4rem; /* вертикальний і горизонтальний відступи */
+  margin-top: 2rem;
+  max-width: 720px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.extra-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.extra-title {
+  font-weight: 700;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .5rem;
+}
+
+.extra-list {
+  list-style: disc;
+  margin: 0;
+  padding-left: 1.5rem;
+
+  display: block;   /* ← видаляємо грід */
+
+  li {
+    color: #333;
+    font-weight: 700;   // жирніше
+    font-size: 1.2rem;  // більше
+    line-height: 1.6;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Адаптив: на вузьких екранах робимо одну колонку
+@media (max-width: 640px) {
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+  .skill {
+    grid-template-columns: 1fr;
+  }
+}
+
+// ==================== ЗАГОЛОВКИ ТИПУ "SKILLS", "SECTION" ====================
+
+.skills-heading {
+  @extend %section-heading-base;
+  margin: 0 0 1.5rem;
+}
+
+.skills-heading__icon {
+  @extend %circle-icon-base;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  background-color: #333;   // темне коло
+  color: #fff;              // біла іконка
+  font-size: 1.2rem;
+}
+
+.skills-heading__title {
+  @extend %section-title-text-base;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 1.95rem;
+  color: #333;
+  white-space: nowrap;
+}
+
+.section-title {
+  @extend %section-heading-base;
+  gap: 12px; /* відстань між іконкою і текстом */
+  margin-bottom: 20px;
+}
+
+.icon-circle {
+  @extend %circle-icon-base;
+  width: 40px;
+  height: 40px;
+  background-color: #333; /* темний круг */
+}
+
+.icon-circle i {
+  color: white;
+  font-size: 18px; /* розмір іконки */
+}
+
+.section-title h2 {
+  @extend %section-title-text-base;
+  font-size: 30px;
+}
+
+// ==================== LANGUAGES ====================
+
+.extra-list--language {
+  display: grid;
+  grid-template-columns: 1fr 1fr; /* 2 колонки */
+  gap: 0.5rem 2rem;               /* відступи між рядками і колонками */
+  padding-left: 1.2rem;
+}
+
+.extra-list--language li {
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* =======================================
+   2. СЛУЖБОВІ КЛАСИ ДЛЯ ЗАВДАННЯ 2 (TOGGLE)
+   ======================================= */
+
+.section-header-toggle,
+.skills-header-toggle {
+  /* Встановлюємо Flexbox для вирівнювання заголовка та стрілки */
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer; /* Для візуального підтвердження клікабельності */
+  margin-bottom: 0.5rem; /* Відокремити заголовок від контенту */
+
+  /* Заголовки-обгортки мають розтягуватися */
+  .section-title,
+  .skills-heading {
+    flex-grow: 1;
+  }
+}
+
+/* 1. КЛАС ДЛЯ ПРИХОВУВАННЯ КОНТЕНТУ */
+.is-hidden {
+  /* Приховування контенту */
+  display: none !important;
+}
+
+/* 2. КЛАС ДЛЯ ПОВОРОТУ СТРІЛКИ */
+.js-arrow-icon {
+  /* Стилі для стрілки */
+  color: #333;
+  font-size: 1.5rem;
+  transition: transform 0.3s ease; /* Для плавності повороту */
+  margin-left: 20px; /* Відступ від заголовка */
+  padding-bottom: 1.5rem;
+}
+
+.is-rotated {
+  /* Поворот стрілки на 180 градусів */
+  transform: rotate(180deg);
+}
